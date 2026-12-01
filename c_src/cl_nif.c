@@ -1024,6 +1024,7 @@ DECL_ATOM(image_format_mismatch);
 DECL_ATOM(image_format_not_supported);
 DECL_ATOM(build_program_failure);
 DECL_ATOM(map_failure);
+DECL_ATOM(misaligned_sub_buffer_offset);
 DECL_ATOM(invalid_value);
 DECL_ATOM(invalid_device_type);
 DECL_ATOM(invalid_platform);
@@ -1427,6 +1428,9 @@ ecl_kv_t kv_execution_status[] = { // enum
     { &ATOM(image_format_not_supported), CL_IMAGE_FORMAT_NOT_SUPPORTED },
     { &ATOM(build_program_failure), CL_BUILD_PROGRAM_FAILURE },
     { &ATOM(map_failure), CL_MAP_FAILURE },
+#ifdef CL_MISALIGNED_SUB_BUFFER_OFFSET
+    { &ATOM(misaligned_sub_buffer_offset), CL_MISALIGNED_SUB_BUFFER_OFFSET },
+#endif
     { &ATOM(invalid_value), CL_INVALID_VALUE },
     { &ATOM(invalid_device_type), CL_INVALID_DEVICE_TYPE },
     { &ATOM(invalid_platform), CL_INVALID_PLATFORM },
@@ -2000,6 +2004,10 @@ ERL_NIF_TERM ecl_error(cl_int err)
 	return ATOM(build_program_failure);
     case CL_MAP_FAILURE: 
 	return ATOM(map_failure);
+#ifdef CL_MISALIGNED_SUB_BUFFER_OFFSET
+    case CL_MISALIGNED_SUB_BUFFER_OFFSET:
+	return ATOM(misaligned_sub_buffer_offset);
+#endif
     case CL_INVALID_VALUE: 
 	return ATOM(invalid_value);
     case CL_INVALID_DEVICE_TYPE: 
@@ -7374,6 +7382,7 @@ static int  ecl_load(ErlNifEnv* env, void** priv_data, ERL_NIF_TERM load_info)
     LOAD_ATOM(image_format_not_supported);
     LOAD_ATOM(build_program_failure);
     LOAD_ATOM(map_failure);
+    LOAD_ATOM(misaligned_sub_buffer_offset);
     LOAD_ATOM(invalid_value);
     LOAD_ATOM(invalid_device_type);
     LOAD_ATOM(invalid_platform);

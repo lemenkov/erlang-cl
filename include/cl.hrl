@@ -232,6 +232,7 @@
 %%     'image_format_not_supported' |
 %%     'build_program_failure' |
 %%     'map_failure' |
+%%     'misaligned_sub_buffer_offset' |
 %%     'invalid_value' |
 %%     'invalid_device type' |
 %%     'invalid_platform' |
@@ -280,6 +281,7 @@
     'image_format_not_supported' |
     'build_program_failure' |
     'map_failure' |
+    'misaligned_sub_buffer_offset' |
     'invalid_value' |
     'invalid_device type' |
     'invalid_platform' |
