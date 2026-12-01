@@ -272,7 +272,8 @@ test_sampler(E, Device) ->
 	    cl:release_sampler(Sampler1),
 	    
 	    %% Sampler2
-	    {ok,Sampler2} = cl:create_sampler(E#cl.context,false,repeat,linear),
+	    %% Repeat addressing is only defined for normalized coordinates
+	    {ok,Sampler2} = cl:create_sampler(E#cl.context,true,repeat,linear),
 	    io:format("Sampler2: ~p\n", [Sampler2]),
 	    {ok,Sampler2Info} = cl:get_sampler_info(Sampler2),
 	    io:format("Sampler2Info: ~p\n", [Sampler2Info]),
