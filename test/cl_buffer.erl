@@ -122,7 +122,11 @@ sub(Config) ->
     C = clu:setup(proplists:get_value(type, Config, gpu)),
     true = lists:member({1,1},cl:versions()),
     {ok,Q} = cl:create_queue(clu:context(C),clu:device(C),[]),
-    {ok,Buf1} = cl:create_buffer(clu:context(C),[read_write], 8*8),
+    %% The origin of a sub buffer must be aligned to mem_base_addr_align
+    %% (in bits), so put the data where the sub buffer starts at that origin
+    {ok,AlignBits} = cl:get_device_info(clu:device(C),mem_base_addr_align),
+    Origin = AlignBits div 8,
+    {ok,Buf1} = cl:create_buffer(clu:context(C),[read_write], Origin+8*8),
     Data1 = <<0,0,0,0,0,0,0,0,
 	      0,0,0,0,0,0,0,0,
 	      0,0,1,2,3,4,0,0,
@@ -131,14 +135,15 @@ sub(Config) ->
 	      0,0,0,0,0,0,0,0,
 	      0,0,0,0,0,0,0,0,
 	      0, 0,0,0,0,0,0,0>>,
-    {ok,E1} = cl:enqueue_write_buffer(Q, Buf1, 0, 64, Data1, []),
-    {ok,Buf2} = cl:create_sub_buffer(Buf1,[read_write],region,[18,14]),
+    {ok,E1} = cl:enqueue_write_buffer(Q, Buf1, Origin-18, 64, Data1, []),
+    {ok,Buf2} = cl:create_sub_buffer(Buf1,[read_write],region,[Origin,14]),
     {ok,E2} = cl:enqueue_read_buffer(Q, Buf2, 0, 12, [E1]),
     cl:flush(Q),
     cl:wait_for_events([E1]),
     {ok,Data2} = cl:wait(E2),
     clu:teardown(C),
-    Data2 =:= <<1,2,3,4,0,0,0,0,5,6,7,8>>.
+    <<1,2,3,4,0,0,0,0,5,6,7,8>> = Data2,
+    ok.
 
 
 %% fill buffer, require version 1.2
